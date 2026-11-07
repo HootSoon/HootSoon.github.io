@@ -1,44 +1,43 @@
-# Hudson Reeves — Engineering Portfolio
+# Hudson Reeves | Engineering Portfolio
 
-Live site: https://hootsoon.github.io/
+[hootsoon.github.io](https://hootsoon.github.io/)
 
-This is a plain HTML/CSS website hosted on GitHub Pages. No build tools or package installation are required.
+My engineering portfolio, covering robotics, embedded systems, circuit design, and simulation. The homepage gives a short overview of each project, with separate pages for the technical details, photos, code, and supporting documents.
 
-## Where things go
+## Website organization
 
-| Location | Contents |
+| Path | Purpose |
 | --- | --- |
-| `index.html` | Portfolio homepage |
-| `projects/` | Full project pages: `avc.html`, `pcbs.html`, `roarm.html`, `rockets.html`, `telemetry.html`, `trick.html` |
-| `assets/css/` | Page styles: `home.css` and one stylesheet per project |
-| `assets/js/` | Clipboard buttons and old-page redirects |
-| `assets/images/` | Images grouped into `profile/`, `logos/`, and project folders |
-| `assets/documents/` | Downloadable documents, including the AVC notebook |
-| `docs/` | Maintenance notes and the list of missing uploads |
+| `index.html` | Homepage, background, skills, and project cards |
+| `projects/` | Individual project pages |
+| `assets/css/` | Homepage and project stylesheets |
+| `assets/js/` | Copy buttons and legacy URL redirects |
+| `assets/images/` | Photos and graphics, grouped by project, plus profile images and logos |
+| `assets/documents/` | PDFs and other supporting documents |
+| `docs/` | Maintenance notes |
 
-The six root `project-*.html` files are small compatibility redirects. Edit the real pages in `projects/`; the redirects keep old bookmarks working, including section anchors.
+The project pages cover AVC 2024–2026, AVC ARKOV, the RoArm inverse kinematics solver, `roarm_cpp_lite`, NASA Trick simulation work, PCBs, telemetry, and model rockets.
 
-## Edit an existing project
+The root `project-*.html` files redirect older links to the pages in `projects/`.
 
-1. Open its page in `projects/` to change text, links, and image markup.
-2. Open the matching file in `assets/css/` to change its styling.
-3. Upload its images into `assets/images/<project>/`.
-4. Use `../assets/images/<project>/<filename>` in a project page, or `assets/images/<project>/<filename>` on the homepage. Filenames are case-sensitive.
+## Design and maintenance
 
-## Create folders on GitHub
+The site uses a paper-and-grid background, serif headings, monospace labels, and navy accents. Project pages follow the same general layout, with room for diagrams, equations, code examples, and test results.
 
-GitHub creates folders from file paths. In **Add file → Create new file**, enter a path such as `projects/new-project.html`. In **Add file → Upload files**, you can also upload folders from your computer. Empty folders are not stored by Git.
+Content is written directly in HTML, with CSS kept under `assets/css/`. Some related pages share a stylesheet. Images and documents stay in their project folders so the page files remain easy to navigate.
 
-To add a project, copy an existing page into `projects/new-project.html`, copy its CSS to `assets/css/new-project.css`, update the stylesheet link, upload the images, and add a project card to `index.html`.
+When adding a project, start with an existing page, update its content and asset paths, and add a card to the homepage. Keep the distinction between work in progress and tested results clear.
 
-## Preview locally
+## Hosting
 
-From the repository folder, run:
+The site is hosted on GitHub Pages using static HTML, CSS, and JavaScript. There is no build step. The `.nojekyll` file lets Pages serve the files directly.
+
+For a local preview, run this from the repository folder:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000/ and check the homepage and project pages. Commit changes to the branch used by GitHub Pages to publish them. The `.nojekyll` file tells Pages to serve this static site directly.
+Then open [localhost:8000](http://localhost:8000/).
 
-See [maintenance notes](docs/maintenance.md) for uploads and links that were already missing before the reorganization.
+Outstanding uploads and links are tracked in [docs/maintenance.md](docs/maintenance.md).

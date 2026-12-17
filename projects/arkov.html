@@ -11,6 +11,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../assets/css/roarm.css">
+    <style>
+        .bench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 8px 0 24px; }
+        .bench img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border: 2px solid var(--border-heavy); }
+        .bench img[src$="vision.webp"] { aspect-ratio: 1 / 1.07; object-position: center top; }
+        .bench figcaption { margin-top: 8px; color: var(--ink-secondary); font: .9rem/1.45 'Courier Prime', monospace; }
+        .project-sheet p a { color: var(--navy-accent); }
+        @media (max-width: 700px) { .bench { grid-template-columns: 1fr; } }
+    </style>
 </head>
 <body>
 
@@ -33,46 +41,40 @@
         <div class="project-sheet">
             <a href="../index.html" class="back-link">&larr; Back to Portfolio</a>
 
-            <h2>Project Overview</h2>
-            <p><strong>A.R.K.O.V.</strong> stands for <strong>Autonomous Rover with Kinematics, Odometry, and Vision</strong>. It is our UAFS Autonomous Vehicle Challenge project for the 2026&ndash;2027 season, bringing robotic-arm control, wheel-encoder odometry, and camera perception into a new rover codebase.</p>
-            <p>I am leading the AVC team and developing the rover software around focused C++ modules, with Python tools for vision and algorithm experiments. ARKOV builds on the experience from our earlier competition vehicles while giving the new work its own organized structure.</p>
-            <p><strong>Status: In development.</strong> The repository contains subsystem implementations, hardware test programs, and integration scaffolding. Full autonomous operation and competition results for this rover are still ahead.</p>
+            <div class="bench">
+                <figure><a href="../assets/images/arkov/rover.webp"><img src="../assets/images/arkov/rover.webp" alt="ARKOV on the workbench with the arm raised over the chassis" ></a><figcaption>ARKOV on the UAFS workbench.</figcaption></figure>
+                <figure><a href="../assets/images/arkov/chassis.webp"><img src="../assets/images/arkov/chassis.webp" alt="Front view of the suspension, wheel motors and arm mount" loading="lazy"></a><figcaption>Front suspension and wheel motors below the electronics deck.</figcaption></figure>
+            </div>
 
-            <h2>My Software Development Work</h2>
-            <p>My work spans the interfaces between perception, robot state, and motion: converting sensor data into a map, estimating where the rover is, and calculating how the arm should reach a target.</p>
-            <ul>
-                <li><strong>Manipulation:</strong> Wrote a C++ inverse kinematics solver for the RoArm M3 Pro, carrying the Cartesian targeting and tool-pitch approach from my Python library into ARKOV.</li>
-                <li><strong>Mapping &amp; localization:</strong> Developed a voxel occupancy grid, 3D ray traversal, and a Monte Carlo particle filter with motion prediction, scan weighting, and resampling.</li>
-                <li><strong>Hardware interfaces:</strong> Built camera, LiDAR, serial-microcontroller, and Linux joystick utilities with separate programs for testing the interfaces.</li>
-                <li><strong>Movement research:</strong> Added encoder-based odometry and PID control modules, alongside pathfinding experiments.</li>
-                <li><strong>Code organization:</strong> Separated the new code by subsystem and used Doxygen-compatible comments to support generated documentation.</li>
-            </ul>
+            <h2>Building the rover</h2>
+            <p>I lead the University of Arkansas–Fort Smith team for the 2026–2027 Autonomous Vehicle Challenge. Our rover, ARKOV, needs to find colored balls, approach them and place them in matching buckets. My work focuses on the C++ software that connects the cameras, drivetrain, LiDAR and RoArm M3 Pro.</p>
+            <p>One problem I can test before attempting a pickup is whether the rover can turn to face a ball. That test connects the camera to the motors and gives me two measurements to check: where the ball appears in the image and how fast each wheel is actually turning.</p>
 
-            <h2>RoArm Manipulation &amp; C++ Kinematics</h2>
-            <p>The arm solver accepts an XYZ target and an end-effector pitch angle. It finds the base yaw, projects the target into a vertical plane, subtracts the final link's offset, and uses the law of cosines to solve the shoulder and elbow. Wrist bend then maintains the requested pitch.</p>
-            <p>The implementation supports angle calculation without a controller, optional feedback-based arrival checks, and sampled line interpolation. My standalone <a href="roarm-cpp-lite.html">roarm_cpp_lite</a> library provides the serial-control interface used by the solver. Integration into the rover's main build is ongoing.</p>
-            <p><a href="roarm.html">Read the RoArm Inverse Kinematics Solver project &rarr;</a></p>
+            <h2>Steering toward a ball</h2>
+            <div class="bench">
+                <figure><a href="../assets/images/arkov/vision.webp"><img src="../assets/images/arkov/vision.webp" alt="YOLO bounding boxes around blue, yellow, red and green balls and a green bucket" loading="lazy"></a><figcaption>The detector labels four balls and a bucket in one camera frame.</figcaption></figure>
+                <div>
+                    <p>OpenCV runs a YOLO model exported to ONNX. The <a href="https://github.com/HootSoon/avcMVNT/blob/main/ARKOV/Tests/cam_ai_centerDrive.cpp">centering test</a> selects the highest-confidence detection of the requested class and compares the middle of its bounding box with the center of the frame.</p>
+                    <p>If the ball is off to the right, the test commands opposite wheel velocities to pivot right. The turn slows as the ball approaches the center. Once the offset falls within 5% of the frame’s half-width, the test stops requesting a turn.</p>
+                    <p>The STM32 reports encoder counts over serial. I use the change in counts and elapsed time to estimate wheel speeds. A PID controller for each side compares measured speed with the requested speed and adjusts the motor command.</p>
+                </div>
+            </div>
 
-            <h2>LiDAR Mapping &amp; Particle-Filter Localization</h2>
-            <p>The LiDAR interface uses Unitree's <code>unilidar_sdk2</code> to read point clouds over serial. The voxel grid accumulates occupancy values, increasing them at measured endpoints and reducing them along free-space rays using 3D Bresenham traversal.</p>
-            <p>The particle filter maintains candidate rover poses. Motion prediction adds uncertainty to each candidate; scan weighting compares transformed LiDAR samples with the voxel map; resampling keeps candidates according to their relative weights. The implementation includes sensor pitch and height offsets and log-weight normalization.</p>
-            <p>A separate Polyscope test program displays the evolving voxel map from live LiDAR data. It is a development visualization for inspecting point-cloud parsing and map updates. The SLAM manager is integration scaffolding; its encoder inputs are still placeholders and its update loop is not yet enabled in the rover entry point.</p>
+            <h2>Mapping the room with LiDAR</h2>
+            <p>The Unitree L2 returns a cloud of points. For navigation I also want to know which space a beam passed through before it hit a surface. I divide the room into small 3D cells called voxels and trace each ray through the grid using Bresenham’s line algorithm.</p>
+            <div class="bench">
+                <figure><a href="../assets/images/arkov/cloud.webp"><img src="../assets/images/arkov/cloud.webp" alt="Point cloud outlining the walls and furniture in the lab" loading="lazy"></a><figcaption>LiDAR returns trace surfaces around the sensor.</figcaption></figure>
+                <figure><a href="../assets/images/arkov/voxels.webp"><img src="../assets/images/arkov/voxels.webp" alt="Polyscope view of a room rendered as rows of colored points" loading="lazy"></a><figcaption>Polyscope displays occupied cells as regularly spaced points.</figcaption></figure>
+            </div>
+            <p>Each ray lowers the occupancy score along its path by 2 and raises the endpoint score by 10. I update the cells directly as the algorithm walks the ray, so I don’t have to allocate a temporary list of coordinates for every return.</p>
+            <p>The <a href="https://github.com/HootSoon/avcMVNT/blob/main/ARKOV/slam/slamManager.cpp">mapping thread</a> publishes the scan, rover pose and grid together at most ten times per second. The current mapping test keeps the rover stationary. Holding the pose fixed lets me check how the scan lines up with the room before adding motion from the encoders.</p>
 
-            <h2>Odometry, Drive Control &amp; Pathfinding</h2>
-            <p>The odometry module converts changes in left and right encoder ticks into traveled distance and heading change using wheel circumference, encoder resolution, and wheelbase. PID controllers provide a separate building block for drive feedback.</p>
-            <p>Linux joystick tests read controller events and send motor commands over serial. Pathfinding work includes breadth-first search, Dijkstra's algorithm, and artificial-potential-field experiments. These components are being developed and evaluated before being combined into a complete navigation loop.</p>
-
-            <h2>Vision &amp; Hardware Testing</h2>
-            <p>C++ OpenCV utilities capture and display camera frames. Python vision tools load a YOLO TensorRT engine and return detections with labels, confidence scores, bounding boxes, and centers. The RoArm M3 Pro also has a separate AGX test-bench directory for manipulation and camera experiments.</p>
-            <p>The rover entry point currently exercises serial communication with an STM32 microcontroller. Keeping hardware checks separate from the full autonomy loop lets me inspect individual interfaces as integration progresses.</p>
-
-            <h2>Codebase &amp; Development Direction</h2>
-            <p>The new season's work is under <code>ARKOV/</code> in the AVC repository, with modules for manipulation, localization, SLAM, odometry, PID, pathfinding, cameras, LiDAR, and voxel visualization. CMake configures the C++17 rover build and its OpenCV, serial, and Unitree LiDAR dependencies.</p>
-            <p>The next stage is to connect live encoder feedback, map updates, localization, navigation, and arm commands into a coordinated rover system, then validate that behavior on hardware. The earlier vehicles' achievements and engineering notebook remain documented on the <a href="avc.html">2024&ndash;2026 AVC project page</a>.</p>
+            <h2>Reaching for the target</h2>
+            <p>I ported my <a href="roarm.html">inverse kinematics solver</a> from Python to C++ for ARKOV. Given a target position and gripper pitch, it works backward from the tip to find the wrist position, then solves for the shoulder and elbow. My <a href="roarm-cpp-lite.html">roarm_cpp_lite</a> library sends the joint commands and reads feedback.</p>
+            <p>A <a href="https://github.com/HootSoon/avcMVNT/blob/main/ARKOV/Tests/drive_controller_arm_cam_ai.cpp">combined test</a> brings manual driving, camera detections and arm control into one program. The next step is to connect those pieces: centering a ball tells me which way to face, but I still need its distance and position relative to the arm to plan a pickup.</p>
 
             <div class="btn-group">
                 <a href="https://github.com/HootSoon/avcMVNT/tree/main/ARKOV" target="_blank" rel="noopener noreferrer" class="btn">View ARKOV Source</a>
-                <a href="https://github.com/HootSoon/avcMVNT/tree/main/AGX_TestBench" target="_blank" rel="noopener noreferrer" class="btn">Explore the Arm Test Bench</a>
                 <a href="roarm.html" class="btn">RoArm IK Solver</a>
                 <a href="avc.html" class="btn">AVC 2024&ndash;2026</a>
             </div>

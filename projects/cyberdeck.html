@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arduino UNO Q Cyberdeck | Hudson Reeves</title>
+
+    <!-- Classical Engineering Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../assets/css/roarm.css">
+    <style>
+        figure { margin: 24px 0; }
+        figure img { width: 100%; height: auto; display: block; border: 2px solid var(--border-heavy); cursor: zoom-in; }
+        figcaption { margin-top: 10px; font: .9rem/1.5 'Courier Prime', monospace; color: var(--ink-secondary); }
+        .project-sheet h2 { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-text">HUDSON REEVES</div>
+        <div class="nav-links">
+            <a href="../index.html#about">About</a>
+            <a href="../index.html#projects">Projects</a>
+            <a href="https://github.com/HootSoon" target="_blank">GitHub</a>
+            <a href="https://www.linkedin.com/in/hudson-reeves-04230a386/" target="_blank">LinkedIn</a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <header>
+            <h1>Arduino UNO Q Cyberdeck</h1>
+            <p class="subtitle">Portable Linux Computer • Custom RP2040 Keyboard • In Development</p>
+        </header>
+
+        <div class="project-sheet">
+            <a href="../index.html" class="back-link">&larr; Back to Portfolio</a>
+
+            <p>I wanted a small Linux computer I could carry between my desk and the workbench. Most of the time I only need a screen and a few controls. When I want to type a command, I’d like to snap on a keyboard without plugging in a separate cable.</p>
+
+            <figure>
+                <a href="../assets/images/cyberdeck/front.webp" aria-label="Open full-size image: Angled CAD view of the red enclosure with a recessed display and circular control">
+                    <img src="../assets/images/cyberdeck/front.webp" width="1235" height="813" alt="Angled CAD view of the red enclosure with a recessed display and circular control">
+                </a>
+                <figcaption>Front enclosure design. The scroll wheel sits to the left of the 4.3-inch touchscreen, within reach of my thumb.</figcaption>
+            </figure>
+
+            <h2>Fitting the hardware</h2>
+            <p>I’m using a 2 GB Arduino UNO Q running Debian 13 with a media carrier board and a Waveshare 3S UPS. I’ve tested the battery supply and connected the board to my home network over Tailscale.</p>
+            <p>The case has to fit more than the boards themselves. The USB-C plug, cable bends and display mounts all take up space. I modeled a tapered enclosure with a raised display bezel and a vented rear panel so I could check those clearances before printing.</p>
+
+            <figure>
+                <a href="../assets/images/cyberdeck/rear.webp" aria-label="Open full-size image: Rear CAD view with a yellow vent panel, mounting holes and handle">
+                    <img src="../assets/images/cyberdeck/rear.webp" width="1228" height="870" alt="Rear CAD view with a yellow vent panel, mounting holes and handle" loading="lazy">
+                </a>
+                <figcaption>Rear view of the case showing the vent slots, fastener locations and handle.</figcaption>
+            </figure>
+
+            <h2>A detachable 33-key keyboard</h2>
+            <p>I designed a two-layer PCB in KiCad around the RP2040. The main keys form three rows of ten, with three extra keys and three status LEDs above them. Grouping the electronics in the upper left leaves the full width of the board for the main rows.</p>
+
+            <figure>
+                <a href="../assets/images/cyberdeck/keyboard.webp" aria-label="Open full-size image: KiCad PCB layout with RP2040 circuitry, three status LEDs and 33 key positions">
+                    <img src="../assets/images/cyberdeck/keyboard.webp" width="1723" height="877" alt="KiCad PCB layout with RP2040 circuitry, three status LEDs and 33 key positions" loading="lazy">
+                </a>
+                <figcaption>The board measures 215.48 × 101.65 mm. Open the layout at full size to inspect the routing.</figcaption>
+            </figure>
+
+            <p>The 30 main switches share 13 GPIO lines: three for the rows and ten for the columns. Each switch has its own diode to prevent a combination of key presses from registering an extra key. The three special keys share a separate row.</p>
+
+            <figure>
+                <a href="../assets/images/cyberdeck/schematic.png" aria-label="Open full-size image: Keyboard schematic showing the switch matrix, RP2040, crystal, flash and power circuits">
+                    <img src="../assets/images/cyberdeck/schematic.png" width="1838" height="1254" alt="Keyboard schematic showing the switch matrix, RP2040, crystal, flash and power circuits" loading="lazy">
+                </a>
+                <figcaption>The four-pin connector carries 5 V, ground and the USB data pair. An onboard regulator supplies 3.3 V to the keyboard electronics.</figcaption>
+            </figure>
+
+            <h2>Prototype testing</h2>
+            <p>I measured 3.3 V on the keyboard prototype, but the board still isn’t responding over USB. My next check is whether the RP2040 shows up in USB boot mode. Once I can load firmware, I’ll test the matrix one row at a time and then try the four-pin magnetic connection to the deck.</p>
+
+            <div class="btn-group">
+                <a href="../index.html#projects" class="btn">Back to Projects</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Hudson Reeves. Reach out via <a href="https://www.linkedin.com/in/hudson-reeves-04230a386" target="_blank">LinkedIn</a> or view my code on <a href="https://github.com/HootSoon" target="_blank">GitHub</a>.</p>
+    </footer>
+
+</body>
+</html>

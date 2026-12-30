@@ -16,6 +16,11 @@
         .bench img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border: 2px solid var(--border-heavy); }
         .bench img[src$="vision.webp"] { aspect-ratio: 1 / 1.07; object-position: center top; }
         .bench figcaption { margin-top: 8px; color: var(--ink-secondary); font: .9rem/1.45 'Courier Prime', monospace; }
+        .design img { aspect-ratio: auto; height: auto; }
+        .design.pcb img { aspect-ratio: 1.4; object-fit: contain; background: #011023; }
+        .route { display: block; width: 100%; border: 2px solid var(--border-heavy); background: var(--bg-paper); }
+        .paired { align-items: center; }
+        .paired p:last-child { margin-bottom: 0; }
         .project-sheet p a { color: var(--navy-accent); }
         @media (max-width: 700px) { .bench { grid-template-columns: 1fr; } }
     </style>
@@ -41,37 +46,88 @@
         <div class="project-sheet">
             <a href="../index.html" class="back-link">&larr; Back to Portfolio</a>
 
+            <p>I lead the University of Arkansas–Fort Smith team in the 2026–2027 Autonomous Vehicle Challenge. Our goal is to pick up colored balls and drop them into matching buckets. My latest C++ test gives ARKOV one job: drive to a point one meter ahead.</p>
+
             <div class="bench">
-                <figure><a href="../assets/images/arkov/rover.webp"><img src="../assets/images/arkov/rover.webp" alt="ARKOV on the workbench with the arm raised over the chassis" ></a><figcaption>ARKOV on the UAFS workbench.</figcaption></figure>
+                <figure><a href="../assets/images/arkov/rover.webp"><img src="../assets/images/arkov/rover.webp" alt="ARKOV on the workbench with the arm raised over the chassis"></a><figcaption>ARKOV on the UAFS workbench.</figcaption></figure>
                 <figure><a href="../assets/images/arkov/chassis.webp"><img src="../assets/images/arkov/chassis.webp" alt="Front view of the suspension, wheel motors and arm mount" loading="lazy"></a><figcaption>Front suspension and wheel motors below the electronics deck.</figcaption></figure>
             </div>
 
-            <h2>Building the rover</h2>
-            <p>I lead the University of Arkansas–Fort Smith team for the 2026–2027 Autonomous Vehicle Challenge. Our rover, ARKOV, needs to find colored balls, approach them and place them in matching buckets. My work focuses on the C++ software that connects the cameras, drivetrain, LiDAR and RoArm M3 Pro.</p>
-            <p>One problem I can test before attempting a pickup is whether the rover can turn to face a ball. That test connects the camera to the motors and gives me two measurements to check: where the ball appears in the image and how fast each wheel is actually turning.</p>
-
-            <h2>Steering toward a ball</h2>
-            <div class="bench">
-                <figure><a href="../assets/images/arkov/vision.webp"><img src="../assets/images/arkov/vision.webp" alt="YOLO bounding boxes around blue, yellow, red and green balls and a green bucket" loading="lazy"></a><figcaption>The detector labels four balls and a bucket in one camera frame.</figcaption></figure>
+            <h2>Wheel concept</h2>
+            <div class="bench paired design">
+                <figure>
+                    <a href="../assets/images/arkov/wheel-concept.webp"><img src="../assets/images/arkov/wheel-concept.webp" alt="CAD model of a wheel with curved spokes, a hexagonal bore and a patterned tread" width="1202" height="1064" loading="lazy"></a>
+                    <figcaption>CAD concept for a 3D-printed wheel.</figcaption>
+                </figure>
                 <div>
-                    <p>OpenCV runs a YOLO model exported to ONNX. The <a href="https://github.com/HootSoon/avcMVNT/blob/main/ARKOV/Tests/cam_ai_centerDrive.cpp">centering test</a> selects the highest-confidence detection of the requested class and compares the middle of its bounding box with the center of the frame.</p>
-                    <p>If the ball is off to the right, the test commands opposite wheel velocities to pivot right. The turn slows as the ball approaches the center. Once the offset falls within 5% of the frame’s half-width, the test stops requesting a turn.</p>
-                    <p>The STM32 reports encoder counts over serial. I use the change in counts and elapsed time to estimate wheel speeds. A PID controller for each side compares measured speed with the requested speed and adjusts the motor command.</p>
+                    <p>If I print this wheel, I’ll measure how far it rolls in one turn under the rover’s weight. That distance converts encoder counts into travel.</p>
+                    <p>My <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/encoded/driveOdometry.hh">odometry code</a> currently assumes a 76.2 mm diameter, or about 239 mm per turn. A 1% error here adds up to a centimeter per meter.</p>
                 </div>
             </div>
 
-            <h2>Mapping the room with LiDAR</h2>
-            <p>The Unitree L2 returns a cloud of points. For navigation I also want to know which space a beam passed through before it hit a surface. I divide the room into small 3D cells called voxels and trace each ray through the grid using Bresenham’s line algorithm.</p>
+            <h2>Rover interface board</h2>
+            <p>The PCB design puts motor driver and sensor connections along the top and encoder inputs on the right. The test pads are there so I can probe a signal without unplugging its cable.</p>
+            <div class="bench design pcb">
+                <figure>
+                    <a href="../assets/images/arkov/interface-board.webp"><img src="../assets/images/arkov/interface-board.webp" alt="Green interface PCB render with two side headers, white connectors and gold test pads" width="1730" height="1236" loading="lazy"></a>
+                    <figcaption>3D render showing connector placement and mounting holes.</figcaption>
+                </figure>
+                <figure>
+                    <a href="../assets/images/arkov/interface-layout.webp"><img src="../assets/images/arkov/interface-layout.webp" alt="KiCad routing view with the motor driver headers J8 and J9 and encoder headers J11 and J12" width="1996" height="1380" loading="lazy"></a>
+                    <figcaption>KiCad layout. J11 and J12 bring in the wheel encoder signals.</figcaption>
+                </figure>
+            </div>
+
+            <h2>Mapping on the move</h2>
+            <p>I trace each LiDAR beam through a grid of 10 cm cubes called voxels. Every cube the beam passes through is more likely to be empty. The one where it stops is more likely to be occupied.</p>
             <div class="bench">
-                <figure><a href="../assets/images/arkov/cloud.webp"><img src="../assets/images/arkov/cloud.webp" alt="Point cloud outlining the walls and furniture in the lab" loading="lazy"></a><figcaption>LiDAR returns trace surfaces around the sensor.</figcaption></figure>
+                <figure><a href="../assets/images/arkov/cloud.webp"><img src="../assets/images/arkov/cloud.webp" alt="Point cloud outlining the walls and furniture in the lab" loading="lazy"></a><figcaption>Unitree L2 point cloud of the lab.</figcaption></figure>
                 <figure><a href="../assets/images/arkov/voxels.webp"><img src="../assets/images/arkov/voxels.webp" alt="Polyscope view of a room rendered as rows of colored points" loading="lazy"></a><figcaption>Polyscope displays occupied cells as regularly spaced points.</figcaption></figure>
             </div>
-            <p>Each ray lowers the occupancy score along its path by 2 and raises the endpoint score by 10. I update the cells directly as the algorithm walks the ray, so I don’t have to allocate a temporary list of coordinates for every return.</p>
-            <p>The <a href="https://github.com/HootSoon/avcMVNT/blob/main/ARKOV/slam/slamManager.cpp">mapping thread</a> publishes the scan, rover pose and grid together at most ten times per second. The current mapping test keeps the rover stationary. Holding the pose fixed lets me check how the scan lines up with the room before adding motion from the encoders.</p>
+            <p>Wheel counts tell me roughly how far ARKOV moved and turned. A <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/slam/slamManager.cpp">particle filter</a> tests 100 possible positions and headings. I use the one that best lines up the new scan with the map.</p>
+            <p>A <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/Tests/lidar_encoder_controller_comparison.cpp">manual driving test</a> shows when that estimate and wheel odometry disagree. It takes an independent measurement to tell which is closer.</p>
 
-            <h2>Reaching for the target</h2>
-            <p>I ported my <a href="roarm.html">inverse kinematics solver</a> from Python to C++ for ARKOV. Given a target position and gripper pitch, it works backward from the tip to find the wrist position, then solves for the shoulder and elbow. My <a href="roarm-cpp-lite.html">roarm_cpp_lite</a> library sends the joint commands and reads feedback.</p>
-            <p>A <a href="https://github.com/HootSoon/avcMVNT/blob/main/ARKOV/Tests/drive_controller_arm_cam_ai.cpp">combined test</a> brings manual driving, camera detections and arm control into one program. The next step is to connect those pieces: centering a ball tells me which way to face, but I still need its distance and position relative to the arm to plan a pickup.</p>
+            <h2>The one-meter test</h2>
+            <div class="bench paired">
+                <div>
+                    <p>For the <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/Tests/pathfinding_pathfollowing_lidar_encoder.cpp">navigation test</a>, I flatten five layers of the map into a floor plan. One occupied voxel in those layers blocks the whole square.</p>
+                    <p><a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/pathfinding/breadthFirstSearch.cpp">Breadth-first search</a> checks the four neighboring squares, then the squares one step farther out. The first route it finds takes the fewest grid steps.</p>
+                </div>
+                <figure>
+                    <svg class="route" viewBox="0 0 390 210" role="img" aria-labelledby="route-title route-desc">
+                        <title id="route-title">A shortest path on a 10 cm grid</title>
+                        <desc id="route-desc">The goal is ten squares to the right. A block in the way adds two steps down and two back up, for fourteen steps in all.</desc>
+                        <defs>
+                            <pattern id="cells" width="30" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M30 0H0V30" fill="none" stroke="#c9c2b6" stroke-width="1.5"/>
+                            </pattern>
+                        </defs>
+                        <rect x="180" y="30" width="60" height="120" fill="#495d71"/>
+                        <rect width="390" height="210" fill="url(#cells)"/>
+                        <path d="M45 105H165V165H345V105" fill="none" stroke="#a64121" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M45 105H165V165H345V105" fill="none" stroke="#a64121" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 30"/>
+                        <circle cx="45" cy="105" r="9" fill="#1e3852"/>
+                        <circle cx="345" cy="105" r="10" fill="none" stroke="#a64121" stroke-width="3"/>
+                        <g font-family="'Courier Prime', monospace" font-size="18" font-weight="bold" text-anchor="middle" fill="#1e3852">
+                            <text x="45" y="81">Start</text>
+                            <text x="345" y="81">Goal</text>
+                        </g>
+                    </svg>
+                    <figcaption>Example, not a recorded run. The shaded cells add four steps to a ten-step crossing.</figcaption>
+                </figure>
+            </div>
+            <p>The <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/pathfollowing/continuousNode.cpp">path follower</a> steers toward each waypoint by varying the left and right wheel speeds. Each side has a PID controller that adjusts motor output based on the difference between requested and measured speed.</p>
+            <p>I’m still checking how closely ARKOV follows the route. The test plans once and treats the rover as a point, so it can pick a gap too narrow for the chassis.</p>
+
+            <h2>Centering a ball</h2>
+            <div class="bench paired">
+                <figure><a href="../assets/images/arkov/vision.webp"><img src="../assets/images/arkov/vision.webp" alt="YOLO bounding boxes around blue, yellow, red and green balls and a green bucket" loading="lazy"></a><figcaption>The detector labels four balls and a bucket in one camera frame.</figcaption></figure>
+                <div>
+                    <p>In a separate <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/Tests/cam_ai_centerDrive.cpp">camera test</a>, I use the horizontal offset of a YOLO detection to steer. The closer the ball is to the center of the frame, the slower the turn.</p>
+                    <p>A centered ball can still be out of reach. The <a href="https://github.com/HootSoon/avcMVNT/blob/975a1384f2fa4d67778d526dc8e2904c55408303/ARKOV/utility/cameras/cameras.cpp">RealSense interface</a> provides depth at a pixel. The next step is to convert that pixel and depth into a position relative to the arm.</p>
+                    <p>My <a href="roarm.html">inverse kinematics solver</a> converts a target and gripper angle into joint angles. I use <a href="roarm-cpp-lite.html">roarm_cpp_lite</a> to send them to the RoArm M3 Pro. I’m still working on pickup.</p>
+                </div>
+            </div>
 
             <div class="btn-group">
                 <a href="https://github.com/HootSoon/avcMVNT/tree/main/ARKOV" target="_blank" rel="noopener noreferrer" class="btn">View ARKOV Source</a>
